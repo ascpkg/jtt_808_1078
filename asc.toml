@@ -1,0 +1,7 @@
+[workspace]
+members = [
+    "jtt808",
+    "jtt1078",
+    "device",
+    "platform",
+]

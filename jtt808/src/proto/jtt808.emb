@@ -1,0 +1,40 @@
+[(cpp) namespace: "emboss_jtt"] 
+[$default byte_order: "BigEndian"]
+
+
+struct Jt808Message:
+  0        [+1]                                        UInt                 first_marker [requires: this == 0x7e]
+  $next    [+2]                                        UInt                 message_id
+  $next    [+2]                                        Jt808BodyAttributes  body_attributes
+  if body_attributes.version_flag:
+    $next  [+1]                                        UInt                 protocol_version
+  $next    [+(body_attributes.version_flag ? 10 : 6)]  UInt:8[]             phone_number
+  $next    [+2]                                        UInt                 message_sequence
+  if body_attributes.fragment_flag:
+    $next  [+4]                                        Jt808PacketOptions   packet_options
+  # bug:
+  #    - $next [+body_attributes.body_length]              UInt:8[]             body
+  # fix: use 'let' to calculate the offset of body section.
+  #    - Offset: 1 (first_marker).
+  #    - Base size: 2 (message_id) + 2 (body_attributes) + (10 or 6) (phone_number) + 2 (message_sequence) = 16 or 12.
+  #    - Versioning: if it's the 2019 version (version_flag=true), + 1 (protocol_version).
+  #    - Simplified: For non-fragmented messages, the 2019 header is 17 bytes, and the 2013/2011 version is 12 bytes.
+  #    - Fragmentation: if fragmented, + 4 (packet_options).
+  let next_ = 1 + (body_attributes.version_flag ? 17 : 12) + (body_attributes.fragment_flag ? 4 : 0)
+  next_   [+body_attributes.body_length]              UInt:8[]             body
+  $next   [+1]                                        UInt                 checksum
+  $next   [+1]                                        UInt                 last_marker [requires: this == 0x7e]
+
+
+bits Jt808BodyAttributes:
+  0   [+10]  UInt  body_length
+  10  [+3]   UInt  encryption_mode
+  13  [+1]   Flag  fragment_flag
+  14  [+1]   Flag  version_flag
+  15  [+1]   UInt  reserved
+
+
+struct Jt808PacketOptions:
+  0   [+2]  UInt  total_packets
+  2   [+2]  UInt  packet_sequence
+
