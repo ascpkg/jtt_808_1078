@@ -1,0 +1,20 @@
+[package]
+name = "platform"
+version = "2025.7.30"
+edition = "2024"
+description = ""
+license = "LGPL-3.0-or-later"
+repository = ""
+branch = "main"
+
+[[bin]]
+name = "platform"
+source_dir = "src"
+source_file = "main.cpp"
+
+[dependencies.libuv]
+version = "1.51.0"
+find_packages = ["libuv"]
+include_directories = []
+link_libraries = ["$<IF:$<TARGET_EXISTS:libuv::uv_a>,libuv::uv_a,libuv::uv>"]
+features = []

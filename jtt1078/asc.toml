@@ -1,0 +1,27 @@
+[package]
+name = "jtt1078"
+version = "2025.7.30"
+edition = "2024"
+description = ""
+license = "LGPL-3.0-or-later"
+repository = ""
+branch = "main"
+
+[[bin]]
+name = "jtt1078"
+source_dir = "src"
+source_file = "main.cpp"
+
+[dependencies.fmt]
+version = "11.0.2#1"
+find_packages = ["fmt"]
+include_directories = []
+link_libraries = ["fmt::fmt"]
+features = []
+
+[dependencies.spdlog]
+version = "1.15.3"
+find_packages = ["spdlog"]
+include_directories = []
+link_libraries = ["spdlog::spdlog"]
+features = []

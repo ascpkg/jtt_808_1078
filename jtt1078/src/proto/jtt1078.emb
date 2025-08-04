@@ -1,0 +1,187 @@
+[(cpp) namespace: "emboss_jtt"] 
+[$default byte_order: "BigEndian"]
+
+
+struct Jt1078RtpPacket:
+  0        [+4]            MagicNumber       magic
+  4        [+1]            bits:
+    6      [+2]            UInt              v      [requires: this == 0x2]
+    5      [+1]            UInt              p      [requires: this == 0x0]
+    4      [+1]            UInt              x      [requires: this == 0x0]
+    0      [+4]            UInt              cc     [requires: this == 0x1]
+  5        [+1]            bits:
+    7      [+1]            UInt              m
+    0      [+7]            PayloadCodecType  pt
+  6        [+2]            UInt              sequence
+  8        [+6]            UInt:8[]          phone_number
+  14       [+1]            UInt              channel
+  15       [+1]            bits:
+    4      [+4]            FrameType         frame_type
+    0      [+4]            FragmentType      fragment_type
+  # !FrameType.PASS_THROUTH
+  if frame_type != FrameType.PASS_THROUTH:
+    $next  [+8]            UInt:8[]          timestamp_ms
+  let is_video_frame = frame_type == FrameType.VIDEO_I_FRAME || frame_type == FrameType.VIDEO_P_FRAME || frame_type == FrameType.VIDEO_B_FRAME
+  # FrameType.VIDEO_*
+  if is_video_frame:
+    $next  [+2]            UInt              last_i_frame_interval_ms
+    $next  [+2]            UInt              last_frame_interval_ms
+  $next    [+2]            UInt              body_length
+  $next    [+body_length]  UInt:8[]          body
+
+
+struct MagicNumber:
+  0    [+1]  UInt:8  byte0  [requires: this == 0x30]
+  1    [+1]  UInt:8  byte1  [requires: this == 0x31]
+  2    [+1]  UInt:8  byte2  [requires: this == 0x63]
+  3    [+1]  UInt:8  byte3  [requires: this == 0x64]
+
+
+enum FrameType:
+  [(cpp) $default enum_case: "SHOUTY_CASE"]
+  VIDEO_I_FRAME = 0
+  VIDEO_P_FRAME = 1
+  VIDEO_B_FRAME = 2
+  AUDIO_SAMPLE = 3
+  PASS_THROUTH = 4
+
+
+enum FragmentType:
+  [(cpp) $default enum_case: "SHOUTY_CASE"]
+  ATOMIC_PACKET = 0
+  FIRST_PACKET = 1
+  LAST_PACKET = 2
+  OTHER_PACKET = 3
+
+
+enum PayloadCodecType:
+  [(cpp) $default enum_case: "SHOUTY_CASE"]
+  RESERVED_0 = 0
+  AUTIO_G721 = 1
+  AUTIO_722 = 2
+  AUTIO_723 = 3
+  AUTIO_728 = 4
+  AUTIO_729 = 5
+  AUTIO_711A = 6
+  AUTIO_711U = 7
+  AUTIO_726 = 8
+  AUTIO_729A = 9
+  AUTIO_DVI4_3 = 10
+  AUTIO_DVI4_4 = 11
+  AUTIO_DVI4_8K = 12
+  AUTIO_DVI4_16K = 13
+  AUTIO_LPC = 14
+  AUTIO_S16BE_STEREO = 15
+  AUTIO_S16BE_MONO = 16
+  AUTIO_MPEGAUDIO = 17
+  AUTIO_LPCM = 18
+  AUTIO_AAC = 19
+  AUTIO_WMA9STD = 20
+  AUTIO_HEAAC = 21
+  AUTIO_PCM_VOICE = 22
+  AUTIO_PCM_AUDIO = 23
+  AUTIO_AACLC = 24
+  AUTIO_MP3 = 25
+  AUTIO_ADPCMA = 26
+  AUTIO_MP4AUDIO = 27
+  AUTIO_AMR = 28
+  RESERVED_29 = 29
+  RESERVED_30 = 30
+  RESERVED_31 = 31
+  RESERVED_32 = 32
+  RESERVED_33 = 33
+  RESERVED_34 = 34
+  RESERVED_35 = 35
+  RESERVED_36 = 36
+  RESERVED_37 = 37
+  RESERVED_38 = 38
+  RESERVED_39 = 39
+  RESERVED_40 = 40
+  RESERVED_41 = 41
+  RESERVED_42 = 42
+  RESERVED_43 = 43
+  RESERVED_44 = 44
+  RESERVED_45 = 45
+  RESERVED_46 = 46
+  RESERVED_47 = 47
+  RESERVED_48 = 48
+  RESERVED_49 = 49
+  RESERVED_50 = 50
+  RESERVED_51 = 51
+  RESERVED_52 = 52
+  RESERVED_53 = 53
+  RESERVED_54 = 54
+  RESERVED_55 = 55
+  RESERVED_56 = 56
+  RESERVED_57 = 57
+  RESERVED_58 = 58
+  RESERVED_59 = 59
+  RESERVED_60 = 60
+  RESERVED_61 = 61
+  RESERVED_62 = 62
+  RESERVED_63 = 63
+  RESERVED_64 = 64
+  RESERVED_65 = 65
+  RESERVED_66 = 66
+  RESERVED_67 = 67
+  RESERVED_68 = 68
+  RESERVED_69 = 69
+  RESERVED_70 = 70
+  RESERVED_71 = 71
+  RESERVED_72 = 72
+  RESERVED_73 = 73
+  RESERVED_74 = 74
+  RESERVED_75 = 75
+  RESERVED_76 = 76
+  RESERVED_77 = 77
+  RESERVED_78 = 78
+  RESERVED_79 = 79
+  RESERVED_80 = 80
+  RESERVED_81 = 81
+  RESERVED_82 = 82
+  RESERVED_83 = 83
+  RESERVED_84 = 84
+  RESERVED_85 = 85
+  RESERVED_86 = 86
+  RESERVED_87 = 87
+  RESERVED_88 = 88
+  RESERVED_89 = 89
+  RESERVED_90 = 90
+  PASS_THROUTH = 91
+  RESERVED_92 = 92
+  RESERVED_93 = 93
+  RESERVED_94 = 94
+  RESERVED_95 = 95
+  RESERVED_96 = 96
+  RESERVED_97 = 97
+  VIDEO_H264 = 98
+  VIDEO_H265 = 99
+  VIDEO_AVS = 100
+  VIDEO_SVAC = 101
+  RESERVED_102 = 102
+  RESERVED_103 = 103
+  RESERVED_104 = 104
+  RESERVED_105 = 105
+  RESERVED_106 = 106
+  RESERVED_107 = 107
+  RESERVED_108 = 108
+  RESERVED_109 = 109
+  RESERVED_110 = 110
+  USER_DEFINED_111 = 111
+  USER_DEFINED_112 = 112
+  USER_DEFINED_113 = 113
+  USER_DEFINED_114 = 114
+  USER_DEFINED_115 = 115
+  USER_DEFINED_116 = 116
+  USER_DEFINED_117 = 117
+  USER_DEFINED_118 = 118
+  USER_DEFINED_119 = 119
+  USER_DEFINED_120 = 120
+  USER_DEFINED_121 = 121
+  USER_DEFINED_122 = 122
+  USER_DEFINED_123 = 123
+  USER_DEFINED_124 = 124
+  USER_DEFINED_125 = 125
+  USER_DEFINED_126 = 126
+  USER_DEFINED_127 = 127
+

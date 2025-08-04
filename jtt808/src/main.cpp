@@ -30,7 +30,9 @@ int main(int argc, char **argv)
 	SetConsoleOutputCP(CP_UTF8);
 #endif
 
-	auto console = spdlog::stdout_color_mt("console");
+	auto console_logger = spdlog::stdout_color_mt("console");
+	console_logger->set_pattern("%^[%Y-%m-%d %H:%M:%S.%e] [%n] [%l] %v%$");
+	spdlog::set_default_logger(console_logger);
 
 	std::vector<uint8_t> array2013 = {
 		0x7e, 0x01, 0x00, 0x00, 0x2c, 0x01, 0x23, 0x45, 0x67, 0x89, 0x01, 0x00, 0x00, 0x00, 0x1f, 0x00,
@@ -58,13 +60,13 @@ int main(int argc, char **argv)
 
 	for (auto iter = tests.begin(); iter != tests.end(); iter++)
 	{
-		console->warn("--------------------------------------------------------------------------");
+		spdlog::warn("--------------------------------------------------------------------------");
 
 		auto message = emboss_jtt::MakeJt808MessageView(iter);
 
 		if (!message.Ok())
 		{
-			console->error("\n{}\n{}", fmt::format("{:02x}", fmt::join(message.BackingStorage(), " ")),
+			spdlog::error("\n{}\n{}", fmt::format("{:02x}", fmt::join(message.BackingStorage(), " ")),
 						   emboss::WriteToString(message, emboss::TextOutputOptions().WithIndent("  ").Multiline(true).WithAllowPartialOutput(true)));
 			continue;
 		}
@@ -89,7 +91,7 @@ int main(int argc, char **argv)
 		uint8_t checksum = message.checksum().Read();
 		uint8_t last_marker = message.last_marker().Read();
 
-		console->info(
+		spdlog::info(
 			u8"\nJt808Message:\n"
 			u8"    first_marker: 0x{:x}\n"
 			u8"    header (Jt808Header):\n"
@@ -130,7 +132,7 @@ int main(int argc, char **argv)
 		// emboss formated string of all fields
 		auto options = emboss::TextOutputOptions().WithIndent("  ").Multiline(true).WithComments(true).WithNumericBase(16).WithComments(false);
 		auto text = emboss::WriteToString(message, options);
-		console->info("\nJt808Message:\n{}", text);
+		spdlog::info("\nJt808Message:\n{}", text);
 	}
 
 	return 0;
